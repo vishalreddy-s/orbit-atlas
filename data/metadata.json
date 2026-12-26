@@ -1,0 +1,9 @@
+{
+  "downloadedAt": "2026-12-25T09:21:17.241Z",
+  "source": "CelesTrak public GP JSON",
+  "groups": [
+    "resource",
+    "stations",
+    "sar"
+  ]
+}

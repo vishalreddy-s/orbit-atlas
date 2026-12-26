@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220"><title>Orbit Atlas — Overpass Monitor</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Orbit Atlas home"><span class="brand-icon"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="9" stroke="currentColor" stroke-width="2"/><ellipse cx="20" cy="20" rx="19" ry="8" transform="rotate(-38 20 20)" stroke="currentColor" stroke-width="2"/><circle cx="31" cy="9" r="3" fill="currentColor"/></svg></span><span>Orbit<span class="brand-light">Atlas</span></span></a>
+  <nav aria-label="Main navigation"><button class="nav active" data-view="monitor">Monitor</button><button class="nav" data-view="catalog">Satellite catalog</button><button class="nav" data-view="sources">Data sources</button></nav>
+  <div class="top-right"><span class="utc-dot"></span><span id="clock">UTC</span></div>
+</header>
+<main>
+  <section class="page-heading"><div><div class="eyebrow"><span class="eyeline"></span> ORBITAL WORKSPACE</div><h1 id="page-title">Overpass monitor</h1><p id="page-description">Explore predicted satellite passes for any ground location.</p></div><div class="live-pill" id="live-pill"><span class="pulse"></span><span id="live-text">Connecting</span></div></section>
+  <section id="monitor-view" class="workspace">
+    <aside class="sidebar">
+      <section class="panel control-panel">
+        <div class="section-head"><span class="section-icon">⌖</span><h2>Target location</h2></div>
+        <p class="muted small">Set coordinates or click anywhere on the map.</p>
+        <form id="location-form">
+          <div class="field-grid"><label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" value="28.6139" required></label><label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" value="77.2090" required></label></div>
+          <label>Prediction window<select id="hours"><option value="6">Next 6 hours</option><option value="12">Next 12 hours</option><option value="24" selected>Next 24 hours</option><option value="48">Next 48 hours</option></select></label>
+          <button class="primary" type="submit"><span>Update target</span><span>→</span></button>
+        </form>
+        <div class="divider"></div><div class="label-caption">QUICK LOCATIONS</div>
+        <div class="presets"><button data-lat="28.6139" data-lon="77.2090">New Delhi</button><button data-lat="37.7749" data-lon="-122.4194">San Francisco</button><button data-lat="51.5074" data-lon="-0.1278">London</button><button data-lat="1.3521" data-lon="103.8198">Singapore</button></div>
+      </section>
+      <section class="panel control-panel monitor-settings">
+        <div class="section-head"><span class="section-icon">◉</span><h2>Monitoring</h2></div>
+        <div class="setting-row"><div><strong>Auto refresh</strong><div class="muted small">Every 60 seconds</div></div><label class="switch"><input id="auto" type="checkbox" checked aria-label="Auto refresh"><span></span></label></div>
+        <div class="divider"></div>
+        <div class="label-caption">SENSOR TYPES</div>
+        <div class="legend"><span class="legend-dot optical"></span> Optical <span class="legend-note">Daylight</span></div>
+        <div class="legend"><span class="legend-dot sar"></span> SAR <span class="legend-note">Day / night</span></div>
+      </section>
+      <section class="feed-note"><span class="feed-icon">▤</span><div><strong>Public data feeds</strong><p>Orbital elements from CelesTrak. Cloud forecast from Open-Meteo.</p><button class="text-button" data-view="sources">View data sources →</button></div></section>
+    </aside>
+    <div class="main-column">
+      <section class="panel map-panel">
+        <div class="panel-header"><div><div class="label-caption">GEOSPATIAL VIEW</div><h2>Ground map</h2></div><div class="map-actions"><button id="layer" class="subtle">Satellite</button><button id="street-view" class="subtle">Street View</button><button id="recenter" class="subtle" title="Recenter on target">⌖</button></div></div>
+        <div class="map-wrap"><div id="map" aria-label="Interactive ground map"></div><div id="google-map" hidden aria-label="Google Maps"></div><div id="panorama" hidden aria-label="Google Street View"></div><div id="map-message" role="status" hidden></div><div class="map-tag"><span class="target-dot"></span> TARGET POINT</div><div id="map-coords" class="map-coords"></div></div>
+        <div id="selected-pass" class="selected-pass" hidden></div>
+      </section>
+      <section class="panel alert-panel" id="alert-panel" aria-live="polite">
+        <div class="panel-header"><div><div class="label-caption">MONITOR STATUS</div><h2>Estimated gaps &amp; alerts</h2></div><span id="alert-badge" class="badge">Updating</span></div>
+        <div id="alert-content" class="alert-content">Calculating estimates…</div>
+      </section>
+      <div class="metrics">
+        <section class="panel metric"><div class="metric-icon cyan">◷</div><div><div class="metric-label">Predicted passes</div><div class="metric-value" id="pass-count">—</div><div class="metric-foot" id="pass-foot">Next 24 hours</div></div></section>
+        <section class="panel metric"><div class="metric-icon violet">◈</div><div><div class="metric-label">Above 10° now</div><div class="metric-value" id="over-count">—</div><div class="metric-foot">Modeled sensors</div></div></section>
+        <section class="panel metric"><div class="metric-icon amber">☁</div><div><div class="metric-label">Cloud cover</div><div class="metric-value" id="cloud">—</div><div class="metric-foot">Forecast at target</div></div></section>
+      </div>
+      <section class="panel timeline-panel">
+        <div class="panel-header"><div><div class="label-caption">PREDICTION WINDOW</div><h2>Pass timeline</h2></div><span class="badge" id="window-badge">24 HOURS</span></div>
+        <div id="timeline" class="timeline"><div class="empty">Loading orbital predictions…</div></div>
+      </section>
+      <section class="panel passes-panel">
+        <div class="panel-header"><div><div class="label-caption">PASS DETAILS</div><h2>Upcoming passes</h2></div><div class="table-actions"><button id="export" class="subtle">Export CSV ↓</button><select id="filter" class="compact" aria-label="Filter sensor type"><option value="All">All sensors</option><option>Optical</option><option>SAR</option></select></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Satellite</th><th>Rise · UTC</th><th>Peak elevation</th><th>Conditions</th><th>Screening</th><th></th></tr></thead><tbody id="pass-table"></tbody></table></div>
+        <div id="table-footer" class="table-footer"></div>
+      </section>
+      <p class="disclaimer">Predictions use public orbital elements and a 10° elevation threshold. Screening uses assumed look-angle, daylight and cloud limits. It does not establish actual image collection. No physical detection is performed. Unknown objects cannot be detected from public orbital feeds.</p>
+    </div>
+  </section>
+  <section id="catalog-view" class="secondary-view" hidden><section class="panel control-panel"><div class="section-head"><h2>Curated sensor catalog</h2></div><p class="muted">Publicly documented sensor families in the current orbital feed.</p><div id="catalog-list"></div></section></section>
+  <section id="sources-view" class="secondary-view" hidden>
+    <div class="source-grid">
+      <section class="panel control-panel"><div class="label-caption">ORBITAL ELEMENTS</div><h2>CelesTrak</h2><p class="muted">Public GP JSON for resource, radar and space-station groups. Updated from the source at most every two hours per server instance.</p><div id="source-status" class="source-detail"></div><a href="https://celestrak.org/NORAD/documentation/gp-data-formats.php" target="_blank" rel="noreferrer">GP data documentation ↗</a></section>
+      <section class="panel control-panel"><div class="label-caption">WEATHER FORECAST</div><h2>Open-Meteo</h2><p class="muted">Hourly cloud-cover forecasts at the target location, cached for 15 minutes. Forecasts can differ from actual conditions.</p><div id="weather-status" class="source-detail"></div><a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">Forecast API documentation ↗</a></section>
+      <section class="panel control-panel"><div class="label-caption">ORBITAL MODEL</div><h2>SGP4</h2><p class="muted">Satellite.js propagates public mean elements. Accuracy depends on element age and maneuvers. A pass is a geometric opportunity, and actual imaging depends on tasking and sensor constraints.</p><a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noreferrer">Satellite.js project ↗</a></section>
+      <section class="panel control-panel"><div class="label-caption">COVERAGE</div><h2>Important limits</h2><p class="muted">Only publicly cataloged objects with curated sensor types are included in predictions. Unlisted objects, actual sensor activity and collection schedules are unavailable. Google Maps and Street View are used when configured. Otherwise the map uses Esri or CARTO tiles. Weather requests send the target coordinates to Open-Meteo, and map tiles reveal the viewed area to the tile provider.</p></section>
+    </div>
+  </section>
+</main>
+<script src="/vendor/leaflet/leaflet.js"></script><script src="/maps.js"></script><script src="/app.js"></script>
+</body></html>
