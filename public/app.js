@@ -32,6 +32,7 @@ function setTarget(lat,lon,recenter=true){
   target=[+lat.toFixed(4),+lon.toFixed(4)];$('lat').value=target[0];$('lon').value=target[1];
   window.googleView?.setTarget(target,recenter);
   rings.forEach(r=>r.setLatLng(target));marker.setLatLng(target);if(recenter)map.setView(target,8);updateCoords();
+  gibsKey='';
   tracks.clearLayers();window.googleView?.clearTrack();selected=null;trackRequest++;$('selected-pass').hidden=true;
   $('alert-badge').textContent='Updating';$('alert-badge').classList.remove('high-alert');$('alert-content').textContent='Calculating estimates for the new target…';
 }
@@ -46,6 +47,7 @@ function showView(view){
   const titles={monitor:['Overpass monitor','Explore predicted satellite passes for any ground location.'],catalog:['Satellite catalog','Inspect the sensor families used in the current predictions.'],sources:['Data sources','Review feed freshness, calculation methods and coverage.']};
   $('page-title').textContent=titles[view][0];$('page-description').textContent=titles[view][1];
   if(view==='monitor')setTimeout(()=>map.invalidateSize(),30);
+  if(view==='sources')loadGibs();
 }
 function renderTimeline(){
   if(!data)return;
@@ -96,7 +98,7 @@ async function showTrack(i){
     tracks.clearLayers();window.googleView?.drawTrack(points,target,p.name);selected=p.id;
     const detail=$('selected-pass');detail.hidden=false;
     detail.innerHTML='<div class="detail-top"><strong>'+esc(p.name)+'</strong><button class="subtle" id="clear-track">Clear track</button></div><div class="detail-grid">'+
-      [['Rise',p.clippedStart?'Before window':stamp(p.start)],['Peak',stamp(p.peak)],['Set',p.clippedEnd?'After window':stamp(p.end)],['Range at peak',p.range+' km'],['Azimuth at peak',p.azimuth+'°'],['Sun elevation',p.sun+'°'],['Cloud forecast',p.cloud===null?'Unavailable':p.cloud+'%'],['Off-nadir at peak',p.offNadir===null?'Unavailable':p.offNadir+'°'],['Sensor screen',p.screen],['Element epoch',stamp(p.epoch)]].map(([k,v])=>'<div><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div>';
+      [['Rise',p.clippedStart?'Before window':stamp(p.start)],['Peak',stamp(p.peak)],['Set',p.clippedEnd?'After window':stamp(p.end)],['Range at peak',p.range+' km'],['Azimuth at peak',p.azimuth+'°'],['Sun elevation',p.sun+'°'],['Cloud forecast',p.cloud===null?'Unavailable':p.cloud+'%'],['Off-nadir at peak',p.offNadir===null?'Unavailable':p.offNadir+'°'],['Sensor screen',p.screen],['Element epoch',stamp(p.epoch)],['Orbital source',p.source||'Unknown']].map(([k,v])=>'<div><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div>';
     $('clear-track').onclick=()=>{tracks.clearLayers();window.googleView?.clearTrack();selected=null;detail.hidden=true;trackRequest++;};
     let segment=[],last=null;const segments=[];
     for(const pt of points){if(last&&Math.abs(pt.lon-last.lon)>180){if(segment.length>1)segments.push(segment);segment=[];}segment.push([pt.lat,pt.lon]);last=pt;}
@@ -131,12 +133,12 @@ function render(){
   $('pass-foot').textContent='Next '+h+' hours';$('window-badge').textContent=h+' HOURS';
   $('live-text').textContent=data.source.live?'Live feed · '+fmt(data.start):'Snapshot · '+fmt(data.start);
   $('live-pill').classList.toggle('stale',!data.source.live);
-  $('source-status').textContent=data.source.provider+' · '+(data.source.live?'Feed refreshed ':'Cached ')+stamp(data.source.fetchedAt)+' · '+data.source.objects+' objects · '+data.source.classified+' classified. Oldest modeled epoch '+stamp(data.source.oldestEpoch);
+  $('source-status').textContent=data.source.provider+' · '+(data.source.live?'Feed refreshed ':'Cached ')+stamp(data.source.fetchedAt)+' · '+data.source.objects+' objects · '+data.source.classified+' classified. Oldest modeled epoch '+stamp(data.source.oldestEpoch)+(data.source.sources||[]).map(s=>' · '+s.name+': '+s.status+(s.fetchedAt?' ('+stamp(s.fetchedAt)+')':'')).join('');
   const weather=data.weather;
   $('weather-status').textContent=weather.status==='fresh'?'Last forecast fetch · '+stamp(weather.fetchedAt):
     (weather.status==='stale'?'Cached forecast · '+stamp(weather.fetchedAt):'Forecast unavailable')+
     (weather.error?' · '+weather.error:'')+(weather.retryAt?' · Retry after '+stamp(weather.retryAt):'');
-  $('catalog-list').innerHTML=data.catalog.map(s=>'<div class="catalog-entry"><div><strong>'+esc(s.name)+'</strong><div class="sensor-tag">NORAD '+s.id+' · Epoch '+stamp(s.epoch)+'</div></div><span class="condition">'+esc(s.type)+'</span></div>').join('');
+  $('catalog-list').innerHTML=data.catalog.map(s=>'<div class="catalog-entry"><div><strong>'+esc(s.name)+'</strong><div class="sensor-tag">NORAD '+s.id+' · '+esc(s.source)+' · Epoch '+stamp(s.epoch)+'</div></div><span class="condition">'+esc(s.type)+'</span></div>').join('');
   window.googleView?.satellites(data.overhead);
   satLayer.clearLayers();
   for(const s of data.overhead){
@@ -161,3 +163,42 @@ async function load(){
 function schedule(){clearInterval(timer);if($('auto').checked)timer=setInterval(load,60000);}
 $('auto').onchange=schedule;
 initMap();window.setupGoogleMaps?.({getTarget:()=>target,onTarget:(lat,lon)=>{setTarget(lat,lon,false);load();},getLayer:()=>currentLayer,getData:()=>data});schedule();load();
+
+// GIBS is dated imagery, independent of orbital predictions.
+let gibsKey='',gibsSequence=0,gibsLatest=null,gibsPending=null;
+async function loadGibs(){
+  if(gibsLatest){renderGibs();if(Date.now()-Date.parse(gibsLatest.fetchedAt)<21600000)return;}
+  if(gibsPending)return gibsPending;
+  $('gibs-status').textContent='Checking NASA imagery availability…';
+  gibsPending=fetch('/api/gibs').then(r=>r.json()).then(meta=>{
+    if(!meta.date)throw Error('NASA imagery metadata unavailable. Try again later.');
+    gibsLatest=meta;renderGibs();
+  }).catch(e=>{$('gibs-status').textContent=e.message;}).finally(()=>{gibsPending=null;});
+  return gibsPending;
+}
+function renderGibs(){
+  if(!gibsLatest)return;
+  const date=$('gibs-date');
+  date.max=gibsLatest.date;
+  if(!date.value||date.value>date.max)date.value=gibsLatest.date;
+  const key=target.join(',')+':'+date.value;
+  if(key===gibsKey)return;
+  gibsKey=key;const sequence=++gibsSequence,z=6,n=2**z;
+  const lat=Math.max(-85,Math.min(85,target[0]))*Math.PI/180;
+  const x=Math.floor((target[1]+180)/360*n);
+  const y=Math.floor((1-Math.asinh(Math.tan(lat))/Math.PI)/2*n);
+  const box=$('gibs-tiles');box.replaceChildren();
+  let loaded=0,failed=0,total=0;
+  const status=()=>$('gibs-status').textContent='VIIRS · '+date.value+' UTC · '+loaded+' loaded, '+failed+' unavailable of '+total+' tiles · Metadata '+gibsLatest.status+' · '+stamp(gibsLatest.fetchedAt);
+  for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=1;dx++){
+    const col=((x+dx)%n+n)%n,row=Math.max(0,Math.min(n-1,y+dy));
+    const img=document.createElement('img');total++;
+    img.alt='NASA VIIRS imagery tile';
+    img.onload=()=>{if(sequence===gibsSequence){loaded++;status();}};
+    img.onerror=()=>{if(sequence===gibsSequence){failed++;img.classList.add('missing');status();}};
+    img.src='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/'+date.value+'/GoogleMapsCompatible_Level9/'+z+'/'+row+'/'+col+'.jpeg';
+    box.append(img);
+  }
+  status();
+}
+$('gibs-date').addEventListener('change',()=>{gibsKey='';renderGibs();});

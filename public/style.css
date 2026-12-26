@@ -191,3 +191,5 @@ th { background:#0d0d14; }
 .density-lane>span { background:#191923; }
 .map-wrap { background-color:#0c1017; }
 .target-marker { box-shadow:0 0 0 6px #56e5ee32,0 0 22px #56e5ee; }
+
+.gibs-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:12px;background:#111c2b}.gibs-tiles img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.gibs-tiles img.missing{visibility:hidden}#gibs-date{color:var(--text);background:#172539;border:1px solid #34455d;border-radius:6px;padding:5px}

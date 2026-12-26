@@ -5,7 +5,7 @@ function makeSat(record) {
   try {
     const sat=record.TLE_LINE1 ? satellite.twoline2satrec(record.TLE_LINE1,record.TLE_LINE2) : satellite.json2satrec(record);
     if(sat.error || !Number.isFinite(sat.jdsatepoch)) return null;
-    return {sat, id:Number(record.NORAD_CAT_ID), name:record.OBJECT_NAME, type:classify(record), epoch:record.EPOCH};
+    return {sat, id:Number(record.NORAD_CAT_ID), name:record.OBJECT_NAME, type:classify(record), epoch:record.EPOCH, source:record._source||'CelesTrak snapshot'};
   } catch { return null; }
 }
 function look(obj, lat, lon, ms) {
@@ -53,7 +53,7 @@ function findPasses(obj,lat,lon,start,end,minEl=10) {
     for(let i=0;i<20;i++){const x=lo+(hi-lo)/3,y=hi-(hi-lo)/3;if(val(x)<val(y))lo=x;else hi=y;}
     const peak=Math.round((lo+hi)/2), p=look(obj,lat,lon,peak);
     if(!p || b<=a) return;
-    results.push({id:obj.id,name:obj.name,type:obj.type,epoch:obj.epoch,start:a,end:b,peak,
+    results.push({id:obj.id,name:obj.name,type:obj.type,epoch:obj.epoch,source:obj.source,start:a,end:b,peak,
       elevation:+p.elevation.toFixed(1),range:Math.round(p.range),azimuth:Math.round(p.azimuth),
       sun:+sunElevation(lat,lon,peak).toFixed(1),clippedStart,clippedEnd});
   }
