@@ -13,3 +13,115 @@ main{max-width:1600px;margin:auto;padding:29px 4% 45px}.page-heading{display:fle
 .lane-row{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:8px;margin:7px 0}.lane-row>span{font-size:10px;color:var(--muted);font-weight:650}.density-lane{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:2px;height:22px}.density-lane>*{border:0;border-radius:3px;padding:0;min-width:0}.density-lane>span{background:#1d2b3f}.density-lane button:hover{outline:1px solid white}.time-axis{margin-left:56px}
 .alert-content{padding:0 19px 16px}.gap-summary,.alert-list{padding:12px;border:1px solid var(--line);border-radius:9px;background:#142438}.gap-summary p,.alert-limit{font-size:12px;margin:5px 0 0}.alert-list{margin-top:9px;background:#34212a;border-color:#78414b;color:#ffc1c8}.alert-item{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #59353e;padding:7px 0;font-size:12px;margin-top:5px}.alert-item span{color:#d9aeb5}.high-alert{background:#40222b;color:#ff9eaa;border-color:#80414d}
 #google-map,#panorama{position:absolute;inset:0;z-index:2}#google-map[hidden],#panorama[hidden],#map-message[hidden]{display:none}#map-message{position:absolute;z-index:600;bottom:34px;right:12px;max-width:340px;padding:10px 13px;border:1px solid #456077;border-radius:8px;background:#102034;color:#e3edf8;font-size:12px}.google-sat{width:12px;height:12px;border:2px solid white;border-radius:50%}.google-sar{background:var(--violet)}.google-optical{background:var(--cyan)}.map-actions{flex-wrap:wrap;justify-content:flex-end}
+
+/* Space observatory visual system */
+:root {
+  --bg:#070a18; --panel:#10182c; --panel2:#152039; --line:#293450;
+  --text:#f0f2ff; --muted:#a0aec9; --cyan:#65dce9; --violet:#b7a4ff;
+}
+body {
+  min-height:100vh; isolation:isolate;
+  background:radial-gradient(ellipse at 82% 4%,#25214a 0,transparent 35%),
+    radial-gradient(ellipse at 4% 43%,#132542 0,transparent 34%),
+    linear-gradient(165deg,#0b1024 0%,#070a18 65%,#11132c 100%);
+}
+body::before,body::after {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+}
+body::before { background:url('/starfield.svg') repeat; opacity:.68; }
+body::after {
+  background:radial-gradient(1.5px 1.5px at 12% 24%,#d3d7ff 80%,transparent),
+    radial-gradient(2px 2px at 73% 42%,#b0d9ff 75%,transparent),
+    radial-gradient(1.5px 1.5px at 40% 81%,#e4ccff 80%,transparent);
+  background-size:360px 300px,530px 410px,470px 350px;
+  opacity:.45; animation:starlight 7s ease-in-out infinite alternate;
+}
+@keyframes starlight { from{opacity:.22} to{opacity:.62} }
+.topbar {
+  background:#0b1022ed; border-color:#29334e;
+  box-shadow:0 3px 25px #03051150; backdrop-filter:blur(16px);
+}
+.brand-icon { filter:drop-shadow(0 0 9px #65dce955); }
+.top-right { gap:15px; }
+.clock-wrap { display:flex;align-items:center;gap:8px; }
+.motion-toggle {
+  display:flex; align-items:center; gap:6px; color:#c2cce4;
+  border:1px solid #34405d; border-radius:20px; padding:7px 10px;
+  background:#161d35; font-size:11px; white-space:nowrap;
+}
+.motion-toggle:hover { border-color:var(--violet);color:var(--text); }
+.motion-symbol { color:var(--violet);font-size:13px; }
+main { padding-top:24px; }
+.page-heading {
+  position:relative; isolation:isolate; overflow:hidden; min-height:230px;
+  padding:25px 30px; margin-bottom:20px; align-items:center;
+  border:1px solid #384363; border-radius:20px;
+  background:radial-gradient(ellipse at 78% 50%,#393167a0,transparent 45%),
+    linear-gradient(115deg,#141e39 0%,#10172e 47%,#171632 100%);
+  box-shadow:0 12px 35px #03051240,inset 0 1px #ffffff0c;
+}
+.page-heading::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/starfield.svg') repeat;opacity:.75;
+}
+.heading-copy { position:relative;z-index:2;max-width:53%; }
+.page-heading h1 { margin:8px 0 5px; }
+.page-heading p { color:#bec9df; }
+.page-heading .live-pill { display:inline-flex;margin-top:16px; }
+.space-scene {
+  position:absolute;right:0;top:0;width:60%;height:100%;z-index:1;
+  pointer-events:none; overflow:visible;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 17%,#000 100%);
+}
+.scene-caption {
+  position:absolute;right:16px;bottom:10px;z-index:2;
+  color:#b2aed7;font-size:8px;letter-spacing:1.5px;font-weight:700;
+  pointer-events:none;
+}
+.panel {
+  background:linear-gradient(145deg,#18223aec,#10182cf5 75%);
+  border-color:var(--line); box-shadow:0 8px 26px #03051235,inset 0 1px #ffffff08;
+}
+.panel-header { border-bottom:1px solid #29345080; margin-bottom:12px; }
+.map-panel .panel-header { margin-bottom:0; }
+.control-panel { box-shadow:0 8px 26px #03051235,inset 0 1px #ffffff08; }
+input[type=number],select { background:#0b1327;border-color:#354260; }
+.primary { background:linear-gradient(110deg,#70e2eb,#80bbf4); }
+.primary:hover { background:linear-gradient(110deg,#9ef4f8,#a3d1ff); }
+.label-caption,.eyebrow { color:#a9b6d5; }
+.eyebrow { color:var(--cyan); }
+.metric { background:linear-gradient(135deg,#1b2641f5,#10182df5); }
+.metric-value { color:#f3f3ff; }
+.gap-summary,.alert-list { background:#16213b; }
+.alert-list { background:#34212a; }
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible {
+  outline-color:var(--violet);
+}
+.switch input:focus-visible+span { outline:2px solid var(--violet);outline-offset:3px; }
+[data-motion="paused"] body::after { animation-play-state:paused; }
+@media (prefers-reduced-motion:reduce) {
+  body::after { animation:none; }
+  .switch span:before { transition:none; }
+}
+@media (max-width:900px) {
+  .page-heading { min-height:205px;padding:20px; }
+  .heading-copy { max-width:56%; }
+  .space-scene { width:55%; }
+}
+@media (max-width:700px) {
+  .page-heading { min-height:190px;padding:17px; }
+  .heading-copy { max-width:66%; }
+  .space-scene { width:49%;right:-4%;opacity:.8; }
+  .scene-caption { display:none; }
+  .page-heading .live-pill { margin-top:10px; }
+  .top-right { gap:7px; }
+  .motion-toggle { padding:5px 7px; }
+}
+@media (max-width:470px) {
+  .heading-copy { max-width:76%; }
+  .space-scene { width:46%;right:-12%;opacity:.5; }
+  .motion-label { display:none; }
+  .motion-toggle { padding:5px 8px; }
+  .page-heading h1 { font-size:28px;letter-spacing:-1.2px; }
+  .panel-header { flex-wrap:wrap; }
+}

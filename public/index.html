@@ -9,10 +9,76 @@
 <header class="topbar">
   <a class="brand" href="/" aria-label="Orbit Atlas home"><span class="brand-icon"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="9" stroke="currentColor" stroke-width="2"/><ellipse cx="20" cy="20" rx="19" ry="8" transform="rotate(-38 20 20)" stroke="currentColor" stroke-width="2"/><circle cx="31" cy="9" r="3" fill="currentColor"/></svg></span><span>Orbit<span class="brand-light">Atlas</span></span></a>
   <nav aria-label="Main navigation"><button class="nav active" data-view="monitor">Monitor</button><button class="nav" data-view="catalog">Satellite catalog</button><button class="nav" data-view="sources">Data sources</button></nav>
-  <div class="top-right"><span class="utc-dot"></span><span id="clock">UTC</span></div>
+  <div class="top-right"><button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" aria-label="Pause space animation"><span class="motion-symbol" aria-hidden="true">◉</span><span class="motion-label">Pause motion</span></button><span class="clock-wrap"><span class="utc-dot"></span><span id="clock">UTC</span></span></div>
 </header>
 <main>
-  <section class="page-heading"><div><div class="eyebrow"><span class="eyeline"></span> ORBITAL WORKSPACE</div><h1 id="page-title">Overpass monitor</h1><p id="page-description">Explore predicted satellite passes for any ground location.</p></div><div class="live-pill" id="live-pill"><span class="pulse"></span><span id="live-text">Connecting</span></div></section>
+  <section class="page-heading">
+    <div class="heading-copy"><div class="eyebrow"><span class="eyeline"></span> ORBITAL WORKSPACE</div><h1 id="page-title">Overpass monitor</h1><p id="page-description">Explore predicted satellite passes for any ground location.</p><div class="live-pill" id="live-pill"><span class="pulse"></span><span id="live-text">Connecting</span></div></div>
+    <svg id="space-scene" class="space-scene" viewBox="0 0 700 260" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="planet-body" cx="28%" cy="22%" r="82%">
+          <stop stop-color="#c0b9ff"/><stop offset=".25" stop-color="#8078df"/><stop offset=".54" stop-color="#4945a0"/><stop offset=".8" stop-color="#252552"/><stop offset="1" stop-color="#10152f"/>
+        </radialGradient>
+        <linearGradient id="planet-shade" x1="0" x2="1" y1="0" y2=".4">
+          <stop stop-color="#e6dcff" stop-opacity=".3"/><stop offset=".45" stop-color="#a49aff" stop-opacity="0"/><stop offset="1" stop-color="#080e24" stop-opacity=".8"/>
+        </linearGradient>
+        <linearGradient id="ring-color"><stop stop-color="#8270d5" stop-opacity=".2"/><stop offset=".35" stop-color="#d6b9ff" stop-opacity=".9"/><stop offset=".7" stop-color="#9d8af4" stop-opacity=".7"/><stop offset="1" stop-color="#635ed1" stop-opacity=".2"/></linearGradient>
+        <radialGradient id="moon-body" cx="25%" cy="22%"><stop stop-color="#9de3e5"/><stop offset=".5" stop-color="#409aaa"/><stop offset="1" stop-color="#143653"/></radialGradient>
+        <radialGradient id="scene-glow"><stop stop-color="#6d54ca" stop-opacity=".32"/><stop offset="1" stop-color="#5946af" stop-opacity="0"/></radialGradient>
+        <clipPath id="planet-clip"><circle cx="425" cy="130" r="66"/></clipPath>
+        <path id="outer-orbit" d="M 645,130 A 220,77 0 1,1 205,130 A 220,77 0 1,1 645,130"/>
+        <path id="inner-orbit" d="M 566,130 A 141,49 0 1,1 284,130 A 141,49 0 1,1 566,130"/>
+        <g id="satellite-art">
+          <path d="M-8 -3 H-17 V3 H-8 M8 -3 H17 V3 H8" fill="#38869c" stroke="#93e6ee" stroke-width="1"/>
+          <path d="M-14 -3 V3 M-11 -3 V3 M11 -3 V3 M14 -3 V3" stroke="#a4dce8" stroke-width=".7"/>
+          <rect x="-6" y="-5" width="12" height="10" rx="2" fill="#d7d9ee" stroke="#fff" stroke-width=".8"/>
+          <path d="M0 -5 V-9 M-3 -10 Q0 -7 3 -10" fill="none" stroke="#c2eaff" stroke-width="1.2"/>
+        </g>
+      </defs>
+      <ellipse cx="425" cy="130" rx="245" ry="130" fill="url(#scene-glow)"/>
+      <g class="orbit-lines" fill="none" stroke="#a5a0f2">
+        <use href="#outer-orbit" stroke-opacity=".34" stroke-width="1" stroke-dasharray="3 5"/>
+        <use href="#inner-orbit" stroke-opacity=".22" stroke-width="1"/>
+      </g>
+      <g transform="rotate(-16 425 130)" fill="none" stroke="url(#ring-color)">
+        <ellipse cx="425" cy="130" rx="111" ry="24" stroke-width="8"/>
+        <ellipse cx="425" cy="130" rx="121" ry="29" stroke-width="2"/>
+      </g>
+      <circle cx="425" cy="130" r="66" fill="url(#planet-body)"/>
+      <g clip-path="url(#planet-clip)">
+        <g fill="none" stroke-linecap="round" transform="rotate(-17 425 130)">
+          <path d="M340 91 Q411 109 508 82" stroke="#c6b8ff" stroke-opacity=".36" stroke-width="9"/>
+          <path d="M337 105 Q420 126 510 99" stroke="#574dc0" stroke-opacity=".55" stroke-width="7"/>
+          <path d="M337 120 Q418 143 510 115" stroke="#a496f2" stroke-opacity=".32" stroke-width="10"/>
+          <path d="M340 139 Q414 157 512 136" stroke="#413c91" stroke-opacity=".55" stroke-width="9"/>
+          <path d="M340 155 Q421 179 510 151" stroke="#8982db" stroke-opacity=".35" stroke-width="8"/>
+          <path d="M350 175 Q418 187 500 172" stroke="#5552ad" stroke-opacity=".5" stroke-width="6"/>
+          <ellipse cx="401" cy="132" rx="13" ry="4" fill="#b2a4f1" opacity=".4"/>
+        </g>
+        <circle cx="425" cy="130" r="66" fill="url(#planet-shade)"/>
+      </g>
+      <path d="M362 109 A66 66 0 0 1 438 65" fill="none" stroke="#d3caff" stroke-opacity=".55" stroke-width="1.5"/>
+      <g transform="rotate(-16 425 130)" fill="none" stroke="url(#ring-color)">
+        <path d="M314 130 A111 24 0 0 0 536 130" stroke-width="8"/>
+        <path d="M304 130 A121 29 0 0 0 546 130" stroke-width="2"/>
+      </g>
+      <g>
+        <circle r="11" fill="url(#moon-body)"/>
+        <animateMotion dur="38s" repeatCount="indefinite" rotate="0"><mpath href="#inner-orbit"/></animateMotion>
+      </g>
+      <g>
+        <use href="#satellite-art"/>
+        <animateMotion dur="29s" repeatCount="indefinite" rotate="auto"><mpath href="#outer-orbit"/></animateMotion>
+      </g>
+      <g>
+        <circle r="5" fill="#d9ad94"/><circle cx="-1.5" cy="-1.5" r="3" fill="#ffd6ad" opacity=".55"/>
+        <animateMotion dur="53s" begin="-18s" repeatCount="indefinite" rotate="0"><mpath href="#outer-orbit"/></animateMotion>
+      </g>
+      <g fill="#c9c9ff" opacity=".7"><circle cx="171" cy="62" r="1.5"/><circle cx="602" cy="38" r="1.2"/><circle cx="657" cy="194" r="1.5"/><circle cx="236" cy="218" r="1"/></g>
+      <g stroke="#c6bcff" stroke-opacity=".8"><path d="M575 51 v12 m-6 -6 h12"/><path d="M248 70 v8 m-4 -4 h8"/></g>
+    </svg>
+    <span class="scene-caption" aria-hidden="true">ORBITAL VIEW · ILLUSTRATION</span>
+  </section>
   <section id="monitor-view" class="workspace">
     <aside class="sidebar">
       <section class="panel control-panel">
@@ -73,5 +139,5 @@
     </div>
   </section>
 </main>
-<script src="/vendor/leaflet/leaflet.js"></script><script src="/maps.js"></script><script src="/app.js"></script>
+<script src="/space-motion.js"></script><script src="/vendor/leaflet/leaflet.js"></script><script src="/maps.js"></script><script src="/app.js"></script>
 </body></html>
