@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1220"><title>Orbit Atlas — Overpass Monitor</title>
+<meta name="theme-color" content="#050507"><title>Orbit Atlas — Overpass Monitor</title>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<canvas class="cosmic-stars universe-stars" aria-hidden="true"></canvas>
 <header class="topbar">
   <a class="brand" href="/" aria-label="Orbit Atlas home"><span class="brand-icon"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="9" stroke="currentColor" stroke-width="2"/><ellipse cx="20" cy="20" rx="19" ry="8" transform="rotate(-38 20 20)" stroke="currentColor" stroke-width="2"/><circle cx="31" cy="9" r="3" fill="currentColor"/></svg></span><span>Orbit<span class="brand-light">Atlas</span></span></a>
   <nav aria-label="Main navigation"><button class="nav active" data-view="monitor">Monitor</button><button class="nav" data-view="catalog">Satellite catalog</button><button class="nav" data-view="sources">Data sources</button></nav>
@@ -14,6 +15,7 @@
 <main>
   <section class="page-heading">
     <div class="heading-copy"><div class="eyebrow"><span class="eyeline"></span> ORBITAL WORKSPACE</div><h1 id="page-title">Overpass monitor</h1><p id="page-description">Explore predicted satellite passes for any ground location.</p><div class="live-pill" id="live-pill"><span class="pulse"></span><span id="live-text">Connecting</span></div></div>
+    <canvas class="cosmic-stars hero-stars" aria-hidden="true"></canvas>
     <svg id="space-scene" class="space-scene" viewBox="0 0 700 260" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="planet-body" cx="28%" cy="22%" r="82%">
@@ -74,8 +76,8 @@
         <circle r="5" fill="#d9ad94"/><circle cx="-1.5" cy="-1.5" r="3" fill="#ffd6ad" opacity=".55"/>
         <animateMotion dur="53s" begin="-18s" repeatCount="indefinite" rotate="0"><mpath href="#outer-orbit"/></animateMotion>
       </g>
-      <g fill="#c9c9ff" opacity=".7"><circle cx="171" cy="62" r="1.5"/><circle cx="602" cy="38" r="1.2"/><circle cx="657" cy="194" r="1.5"/><circle cx="236" cy="218" r="1"/></g>
-      <g stroke="#c6bcff" stroke-opacity=".8"><path d="M575 51 v12 m-6 -6 h12"/><path d="M248 70 v8 m-4 -4 h8"/></g>
+      
+      
     </svg>
     <span class="scene-caption" aria-hidden="true">ORBITAL VIEW · ILLUSTRATION</span>
   </section>
@@ -139,5 +141,5 @@
     </div>
   </section>
 </main>
-<script src="/space-motion.js"></script><script src="/vendor/leaflet/leaflet.js"></script><script src="/maps.js"></script><script src="/app.js"></script>
+<script src="/space-motion.js"></script><script src="/starfield.js"></script><script src="/vendor/leaflet/leaflet.js"></script><script src="/maps.js"></script><script src="/app.js"></script>
 </body></html>

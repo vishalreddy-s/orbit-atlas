@@ -15,6 +15,7 @@
     button.setAttribute('aria-pressed', String(paused));
     button.setAttribute('aria-label', paused ? 'Resume space animation' : 'Pause space animation');
     button.querySelector('.motion-label').textContent = paused ? 'Resume motion' : 'Pause motion';
+    document.dispatchEvent(new Event('space-motion-change'));
   }
   button.addEventListener('click', () => {
     paused = !paused;
