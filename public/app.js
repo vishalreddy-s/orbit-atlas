@@ -126,12 +126,16 @@ function render(){
   $('pass-count').textContent=data.passes.length;
   $('over-count').textContent=data.overhead.length;
   $('cloud').textContent=data.weather.cloud===null?'—':data.weather.cloud+'%';
+  $('cloud-foot').textContent=data.weather.status==='stale'?'Cached forecast':data.weather.status==='unavailable'?'Forecast unavailable':'Forecast at target';
   const h=(data.end-data.start)/3600000;
   $('pass-foot').textContent='Next '+h+' hours';$('window-badge').textContent=h+' HOURS';
   $('live-text').textContent=data.source.live?'Live feed · '+fmt(data.start):'Snapshot · '+fmt(data.start);
   $('live-pill').classList.toggle('stale',!data.source.live);
   $('source-status').textContent=(data.source.live?'Feed refreshed ':'Bundled snapshot ')+stamp(data.source.fetchedAt)+' · '+data.source.objects+' objects · '+data.source.classified+' classified. Oldest modeled epoch '+stamp(data.source.oldestEpoch);
-  $('weather-status').textContent='Last forecast fetch · '+stamp(data.weather.fetchedAt);
+  const weather=data.weather;
+  $('weather-status').textContent=weather.status==='fresh'?'Last forecast fetch · '+stamp(weather.fetchedAt):
+    (weather.status==='stale'?'Cached forecast · '+stamp(weather.fetchedAt):'Forecast unavailable')+
+    (weather.error?' · '+weather.error:'')+(weather.retryAt?' · Retry after '+stamp(weather.retryAt):'');
   $('catalog-list').innerHTML=data.catalog.map(s=>'<div class="catalog-entry"><div><strong>'+esc(s.name)+'</strong><div class="sensor-tag">NORAD '+s.id+' · Epoch '+stamp(s.epoch)+'</div></div><span class="condition">'+esc(s.type)+'</span></div>').join('');
   window.googleView?.satellites(data.overhead);
   satLayer.clearLayers();

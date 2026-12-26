@@ -21,22 +21,8 @@ async function refreshCatalog() {
     appliedRecords=result.records;
   }
 }
-const weatherCache=new Map();
-async function weather(lat,lon) {
-  const key=lat.toFixed(2)+','+lon.toFixed(2), cached=weatherCache.get(key);
-  if(cached && Date.now()-cached.at<900000)return cached.value;
-  try {
-    const url=new URL('https://api.open-meteo.com/v1/forecast');
-    url.search=new URLSearchParams({latitude:lat,longitude:lon,hourly:'cloud_cover',timezone:'GMT',forecast_days:3});
-    const res=await fetch(url,{signal:AbortSignal.timeout(9000)});
-    if(!res.ok)throw Error('Weather '+res.status);
-    const json=await res.json();
-    if(!json.hourly?.time)throw Error('Invalid weather feed');
-    const value={hours:json.hourly.time.map((t,i)=>({time:Date.parse(t+'Z'),cloud:json.hourly.cloud_cover[i]})),fetchedAt:new Date().toISOString()};
-    if(weatherCache.size>=256)weatherCache.delete(weatherCache.keys().next().value);
-    weatherCache.set(key,{at:Date.now(),value});return value;
-  } catch {return {hours:[],fetchedAt:null};}
-}
+const {createWeatherFeed}=require('./src/weather-feed');
+const weatherFeed=createWeatherFeed();
 function cloudAt(w,t) {
   let nearest=null;
   for(const h of w.hours)if(h.cloud!==null && (!nearest || Math.abs(h.time-t)<Math.abs(nearest.time-t)))nearest=h;
@@ -47,13 +33,13 @@ app.get('/api/dashboard',async(req,res)=>{
   if(req.query.lat===undefined||req.query.lon===undefined||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||![6,12,24,48].includes(hours))
     return res.status(400).json({error:'Provide latitude −90 to 90, longitude −180 to 180, and 6, 12, 24 or 48 hours.'});
   try {
-    const [,w]=await Promise.all([refreshCatalog(),weather(lat,lon)]);
+    const [,w]=await Promise.all([refreshCatalog(),weatherFeed.load(lat,lon)]);
     const start=Date.now(),end=start+hours*3600000;
     const known=catalog.filter(s=>s.type!=='Unclassified');
     const passes=known.flatMap(s=>findPasses(s,lat,lon,start,end)).sort((a,b)=>a.start-b.start);
     const byId=new Map(known.map(s=>[s.id,s]));
     for(const p of passes) {
-      p.cloud=cloudAt(w,p.peak);
+      p.cloud=w.status==='fresh'?cloudAt(w,p.peak):null;
       Object.assign(p,screenPass(byId.get(p.id),p,lat,lon));
       p.condition=p.type==='SAR'?'Day / night':p.sun<=0?'Night':p.cloud===null?'Weather unknown':p.cloud>=70?'Cloudy':p.cloud>=40?'Partly cloudy':'Daylight';
     }
@@ -66,7 +52,7 @@ app.get('/api/dashboard',async(req,res)=>{
     const estimatedGaps=gaps(blockers,start,end,true);
     const overhead=known.map(s=>{const a=look(s,lat,lon,start);return a&&a.elevation>=10?{id:s.id,name:s.name,type:s.type,elevation:+a.elevation.toFixed(1),...subpoint(s,start)}:null}).filter(Boolean);
     res.json({catalog:known.map(({id,name,type,epoch})=>({id,name,type,epoch})).sort((a,b)=>a.name.localeCompare(b.name)),location:{lat,lon},start,end,passes,gaps:gaps(passes,start,end),estimatedGaps,alerts,overhead,
-      weather:{cloud:cloudAt(w,start),fetchedAt:w.fetchedAt},
+      weather:{cloud:cloudAt(w,start),fetchedAt:w.fetchedAt,status:w.status,error:w.error,retryAt:w.retryAt},
       source:{fetchedAt,live,objects:catalog.length,classified:known.length,oldestEpoch:known.length?known.reduce((a,s)=>s.epoch<a?s.epoch:a,known[0].epoch):null}});
   } catch(error){console.error(error);res.status(500).json({error:'Unable to calculate passes. Please try again.'});}
 });
