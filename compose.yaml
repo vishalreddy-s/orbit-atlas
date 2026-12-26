@@ -1,0 +1,10 @@
+services:
+  orbit-atlas:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-DEMO_MAP_ID}
+    restart: unless-stopped
