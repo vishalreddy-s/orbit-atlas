@@ -22,7 +22,7 @@ A Dockerfile and Compose configuration are included.
 docker compose up --build -d
 ```
 
-Open port 3000 on the host. For a managed container service, deploy the Dockerfile and use the service's assigned port through the `PORT` environment variable. The health endpoint is `/health`. A Node hosting service can use `npm ci` as its install command and `npm start` as its start command. The server needs outbound HTTPS access to CelesTrak and Open-Meteo. Browsers need access to the configured map provider.
+Open port 3000 on the host. For a managed container service, deploy the Dockerfile and use the service's assigned port through the `PORT` environment variable. The health endpoint is `/health`. A Node hosting service can use `npm ci` as its install command and `npm start` as its start command. The server needs outbound HTTPS access to CelesTrak and MET Norway. Browsers need access to the configured map provider.
 
 No deployment has been performed. Hosting costs and service configuration depend on your provider.
 
@@ -50,7 +50,7 @@ Google documentation
 
 - [CelesTrak GP data](https://celestrak.org/NORAD/documentation/gp-data-formats.php) supplies JSON orbital elements for the resource, synthetic aperture radar and space-station groups. The server refreshes the feeds on demand at most once every two hours per instance. Radar classification follows the CelesTrak SAR group. Optical classification uses the curated NORAD IDs in `src/catalog.js`.
 - If the feed is unavailable at startup, the app uses the bundled public snapshot in `data/` and displays **Snapshot**. Element epochs are shown in the catalog and pass details. Snapshot data can become inaccurate. If a later refresh fails, the last successfully fetched data remains in memory and the status changes to Snapshot.
-- [Open-Meteo](https://open-meteo.com/en/docs) supplies hourly cloud-cover forecasts using its default forecast model selection. Responses are cached for 15 minutes. Missing forecasts are labeled unknown.
+- [MET Norway](https://api.met.no/weatherapi/locationforecast/2.0/documentation) supplies hourly cloud-cover forecasts using its default forecast model selection. Responses are cached for at least three hours and respect the provider’s expiry headers. Weather data © MET Norway, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cloud values are formatted for display. Missing forecasts are labeled unknown.
 - [Satellite.js](https://github.com/shashwatak/satellite-js) provides SGP4/SDP4 propagation. Dependencies are locked for reproducible builds. Weekly Dependabot configuration is included for repositories with Dependabot enabled. Review and test dependency updates before deploying them.
 
 ## Calculation details and limits
@@ -69,7 +69,7 @@ A HIGH banner appears when a cataloged object with an unclassified sensor is abo
 
 ## Privacy
 
-Target coordinates are sent to Open-Meteo to request the forecast. Map requests reveal the viewed area to Google when configured, or to Esri or CARTO and their data providers in fallback mode. No account or database is required. The app does not persist target coordinates itself.
+Target coordinates are sent to MET Norway to request the forecast. Map requests reveal the viewed area to Google when configured, or to Esri or CARTO and their data providers in fallback mode. No account or database is required. The app does not persist target coordinates itself.
 
 ## Project layout
 
