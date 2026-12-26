@@ -7,28 +7,19 @@ const dataPath=path.join(__dirname,'data');
 const snapshot=[...JSON.parse(fs.readFileSync(path.join(dataPath,'resource.json'))),...JSON.parse(fs.readFileSync(path.join(dataPath,'stations.json'))),...JSON.parse(fs.readFileSync(path.join(dataPath,'sar.json'))).map(r=>({...r,_group:'sar'}))];
 const meta=JSON.parse(fs.readFileSync(path.join(dataPath,'metadata.json')));
 const compile=rows=>[...new Map(rows.map(r=>[r.NORAD_CAT_ID,r])).values()].map(makeSat).filter(Boolean);
-let catalog=compile(snapshot), fetchedAt=meta.downloadedAt, live=false, lastAttempt=0, inflight=null;
-const TWO_HOURS=7200000;
+const {createOrbitalFeed}=require('./src/orbital-feed');
+const orbitalFeed=createOrbitalFeed();
+let catalog=compile(snapshot), fetchedAt=meta.downloadedAt, live=false, appliedRecords=null;
 async function refreshCatalog() {
-  if(inflight)return inflight;
-  if(Date.now()-lastAttempt<TWO_HOURS)return;
-  lastAttempt=Date.now();
-  inflight=(async()=>{
-    try {
-      const groups=await Promise.all(['resource','stations','sar'].map(async group=>{
-        const response=await fetch('https://celestrak.org/NORAD/elements/gp.php?GROUP='+group+'&FORMAT=json',{signal:AbortSignal.timeout(12000)});
-        if(!response.ok)throw Error('CelesTrak '+response.status);
-        const rows=await response.json();
-        if(!Array.isArray(rows)||!rows.length)throw Error('Invalid orbital feed');
-        return rows.map(r=>({...r,_group:group}));
-      }));
-      const next=compile(groups.flat());
-      if(!next.length)throw Error('Empty orbital catalog');
-      catalog=next;fetchedAt=new Date().toISOString();live=true;
-    } catch(error) { live=false;console.warn('Using bundled orbital snapshot:',error.message); }
-    finally { inflight=null; }
-  })();
-  return inflight;
+  const result=await orbitalFeed.load();
+  live=result.live;
+  if(result.live && result.records!==appliedRecords) {
+    const next=compile(result.records);
+    if(!next.length) {live=false;console.warn('Empty compiled orbital catalog');return;}
+    catalog=next;
+    fetchedAt=new Date().toISOString();
+    appliedRecords=result.records;
+  }
 }
 const weatherCache=new Map();
 async function weather(lat,lon) {
