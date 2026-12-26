@@ -9,14 +9,15 @@ const meta=JSON.parse(fs.readFileSync(path.join(dataPath,'metadata.json')));
 const compile=rows=>[...new Map(rows.map(r=>[r.NORAD_CAT_ID,r])).values()].map(makeSat).filter(Boolean);
 const {createOrbitalFeed}=require('./src/orbital-feed');
 const orbitalFeed=createOrbitalFeed();
-let catalog=compile(snapshot), fetchedAt=meta.downloadedAt, live=false, appliedRecords=null;
+let catalog=compile(snapshot), fetchedAt=meta.downloadedAt, live=false, provider='CelesTrak snapshot', appliedRecords=null;
 async function refreshCatalog() {
   const result=await orbitalFeed.load();
   live=result.live;
-  if(result.live && result.records!==appliedRecords) {
+  if(result.records && result.records!==appliedRecords) {
     const next=compile(result.records);
     if(!next.length) {live=false;console.warn('Empty compiled orbital catalog');return;}
     catalog=next;
+    provider='SatNOGS';
     fetchedAt=new Date().toISOString();
     appliedRecords=result.records;
   }
@@ -53,7 +54,7 @@ app.get('/api/dashboard',async(req,res)=>{
     const overhead=known.map(s=>{const a=look(s,lat,lon,start);return a&&a.elevation>=10?{id:s.id,name:s.name,type:s.type,elevation:+a.elevation.toFixed(1),...subpoint(s,start)}:null}).filter(Boolean);
     res.json({catalog:known.map(({id,name,type,epoch})=>({id,name,type,epoch})).sort((a,b)=>a.name.localeCompare(b.name)),location:{lat,lon},start,end,passes,gaps:gaps(passes,start,end),estimatedGaps,alerts,overhead,
       weather:{cloud:cloudAt(w,start),fetchedAt:w.fetchedAt,status:w.status,error:w.error,retryAt:w.retryAt},
-      source:{fetchedAt,live,objects:catalog.length,classified:known.length,oldestEpoch:known.length?known.reduce((a,s)=>s.epoch<a?s.epoch:a,known[0].epoch):null}});
+      source:{fetchedAt,live,provider,objects:catalog.length,classified:known.length,oldestEpoch:known.length?known.reduce((a,s)=>s.epoch<a?s.epoch:a,known[0].epoch):null}});
   } catch(error){console.error(error);res.status(500).json({error:'Unable to calculate passes. Please try again.'});}
 });
 app.get('/api/track',async(req,res)=>{

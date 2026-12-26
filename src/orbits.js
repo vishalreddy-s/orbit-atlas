@@ -3,7 +3,7 @@ const {classify}=require('./catalog');
 const RAD=Math.PI/180;
 function makeSat(record) {
   try {
-    const sat=satellite.json2satrec(record);
+    const sat=record.TLE_LINE1 ? satellite.twoline2satrec(record.TLE_LINE1,record.TLE_LINE2) : satellite.json2satrec(record);
     if(sat.error || !Number.isFinite(sat.jdsatepoch)) return null;
     return {sat, id:Number(record.NORAD_CAT_ID), name:record.OBJECT_NAME, type:classify(record), epoch:record.EPOCH};
   } catch { return null; }

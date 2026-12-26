@@ -6,8 +6,11 @@ const opticalIds = new Set([
   38755,40053,39418,40072,41601,41771,41772,41773,41774,42987,42988,42989,42990,42991,42992
 ]);
 
+// Retain the previously curated radar family IDs when switching orbital providers.
+const radarIds=new Set(require('../data/sar.json').map(r=>Number(r.NORAD_CAT_ID)));
+
 function classify(record) {
   const id=Number(record.NORAD_CAT_ID);
-  return record._group==='sar' ? 'SAR' : opticalIds.has(id) ? 'Optical' : 'Unclassified';
+  return (record._group==='sar' || radarIds.has(id)) ? 'SAR' : opticalIds.has(id) ? 'Optical' : 'Unclassified';
 }
 module.exports={classify};

@@ -131,7 +131,7 @@ function render(){
   $('pass-foot').textContent='Next '+h+' hours';$('window-badge').textContent=h+' HOURS';
   $('live-text').textContent=data.source.live?'Live feed · '+fmt(data.start):'Snapshot · '+fmt(data.start);
   $('live-pill').classList.toggle('stale',!data.source.live);
-  $('source-status').textContent=(data.source.live?'Feed refreshed ':'Bundled snapshot ')+stamp(data.source.fetchedAt)+' · '+data.source.objects+' objects · '+data.source.classified+' classified. Oldest modeled epoch '+stamp(data.source.oldestEpoch);
+  $('source-status').textContent=data.source.provider+' · '+(data.source.live?'Feed refreshed ':'Cached ')+stamp(data.source.fetchedAt)+' · '+data.source.objects+' objects · '+data.source.classified+' classified. Oldest modeled epoch '+stamp(data.source.oldestEpoch);
   const weather=data.weather;
   $('weather-status').textContent=weather.status==='fresh'?'Last forecast fetch · '+stamp(weather.fetchedAt):
     (weather.status==='stale'?'Cached forecast · '+stamp(weather.fetchedAt):'Forecast unavailable')+
